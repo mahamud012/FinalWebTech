@@ -1,0 +1,39 @@
+CREATE DATABASE IF NOT EXISTS recipebook
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE recipebook;
+
+CREATE TABLE IF NOT EXISTS users (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    user_id VARCHAR(30) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    user_type ENUM('Home Cooking Enthusiast', 'Health-Conscious User', 'Student') NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    remember_token_hash CHAR(64) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_users_user_id (user_id),
+    UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+USE recipebook;
+
+CREATE TABLE IF NOT EXISTS admins (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    user_id VARCHAR(30) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO admins (full_name, user_id, password_hash)
+VALUES (
+    'System Administrator',
+    '111',
+    '$2y$12$OCxvTVhxFDlIWu5hCCSDJuV7/xn/Rkb272QoqP3xfT45pq7N4gfdC'
+)
+ON DUPLICATE KEY UPDATE
+    full_name = VALUES(full_name),
+    password_hash = VALUES(password_hash);
